@@ -38,7 +38,7 @@ typedef struct {
     double fine;
 } Member;
 
-/* Helper function prototypes */
+/* Utilities function prototypes make the program more maintainable,clean and readable */
 void clearLineBuffer(void);
 void readString(const char *prompt, char *buffer, int size);
 int readInt(const char *prompt, int min, int max);
@@ -160,9 +160,9 @@ void readString(const char *prompt, char *buffer, int size) {
             memmove(buffer, buffer + start, (size_t)len);
             buffer[len] = '\0';
             return;
+        } else {
+            printf("Input cannot be empty. Please try again.\n");
         }
-
-        printf("Input cannot be empty. Please try again.\n");
     }
 }
 
@@ -189,15 +189,11 @@ int readInt(const char *prompt, int min, int max) {
         /* Ensure the line contains exactly one integer with no trailing text */
         if (sscanf(line, " %d %c", &value, &extra) != 1) {
             printf("Invalid input. Please enter a whole number.\n");
-            continue;
-        }
-
-        if (value < min || value > max) {
+        } else if (value < min || value > max) {
             printf("Invalid input. Please enter a number between %d and %d.\n", min, max);
-            continue;
+        } else {
+            return value;
         }
-
-        return value;
     }
 }
 
@@ -222,10 +218,9 @@ double readDouble(const char *prompt) {
 
         if (sscanf(line, " %lf %c", &value, &extra) != 1) {
             printf("Invalid input. Please enter a valid number.\n");
-            continue;
+        } else {
+            return value;
         }
-
-        return value;
     }
 }
 
@@ -441,38 +436,33 @@ void searchBook(const Book books[], int bookCount) {
         return;
     }
 
-    printf("Search by: \n1.Book ID  \n2.Title keyword\n");
+    printf("Search by: 1. Book ID  2. Title keyword\n");
     int option = readInt("Enter choice: ", 1, 2);
-    int found = 0;
 
+    char query[TITLE_LEN];
     if (option == 1) {
-        char id[ID_LEN];
-        readString("Enter Book ID: ", id, sizeof(id));
-
-        int idx = findBookById(books, bookCount, id);
-        if (idx != -1) {
-            printf("%-8s %-34s %-20s %d/%d\n",
-                   books[idx].id,
-                   books[idx].title,
-                   books[idx].author,
-                   books[idx].availableCopies,
-                   books[idx].totalCopies);
-            found = 1;
-        }
+        readString("Enter Book ID: ", query, sizeof(query));
     } else {
-        char keyword[TITLE_LEN];
-        readString("Enter keyword: ", keyword, sizeof(keyword));
+        readString("Enter keyword: ", query, sizeof(query));
+    }
 
-        for (int i = 0; i < bookCount; i++) {
-            if (containsIgnoreCase(books[i].title, keyword)) {
-                printf("%-8s %-34s %-20s %d/%d\n",
-                       books[i].id,
-                       books[i].title,
-                       books[i].author,
-                       books[i].availableCopies,
-                       books[i].totalCopies);
-                found++;
-            }
+    int found = 0;
+    for (int i = 0; i < bookCount; i++) {
+        int matched = 0;
+        if (option == 1) {
+            matched = (strcmp(books[i].id, query) == 0);
+        } else {
+            matched = containsIgnoreCase(books[i].title, query);
+        }
+
+        if (matched) {
+            printf("%-8s %-34s %-20s %d/%d\n",
+                   books[i].id,
+                   books[i].title,
+                   books[i].author,
+                   books[i].availableCopies,
+                   books[i].totalCopies);
+            found++;
         }
     }
 
@@ -666,13 +656,11 @@ void payFine(Member members[], int memberCount) {
         payment = readDouble("Enter payment amount (RM): ");
         if (payment <= 0.0) {
             printf("Invalid amount. Payment must be greater than RM 0.00.\n");
-            continue;
-        }
-        if (payment > member->fine + 0.0001) {
+        } else if (payment > member->fine + 0.0001) {
             printf("Invalid amount. Payment cannot exceed RM %.2f.\n", member->fine);
-            continue;
+        } else {
+            break;
         }
-        break;
     }
 
     member->fine -= payment;
