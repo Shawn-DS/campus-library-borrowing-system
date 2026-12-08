@@ -441,7 +441,7 @@ void searchBook(const Book books[], int bookCount) {
         return;
     }
 
-    printf("Search by: 1. Book ID  2. Title keyword\n");
+    printf("Search by: \n1.Book ID  \n2.Title keyword\n");
     int option = readInt("Enter choice: ", 1, 2);
     int found = 0;
 
