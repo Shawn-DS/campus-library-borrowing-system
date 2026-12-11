@@ -476,7 +476,7 @@ void searchBook(const Book books[], int bookCount) {
 /*
  * Author: Shawn Lim Jing Han
  * Operation 5: Validates member & book eligibility and records a book loan.
- * Ethics (Privacy & Fairness): Shows only needed borrowing status; enforces fair rules.
+ * Ethics (Privacy & Fairness): Shows only needed borrowing status and enforces fair rules.
  */
 void borrowBook(Book books[], int bookCount, Member members[], int memberCount) {
     char memberId[ID_LEN];
