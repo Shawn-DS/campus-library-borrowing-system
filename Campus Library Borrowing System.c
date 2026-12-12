@@ -1,3 +1,18 @@
+/*
+ * ============================================================================
+ * Program   : Campus Library Borrowing System (CST103 Lab Report)
+ * Group No. : Group 10
+ * Members   : Shawn Lim Jing Han (CST2609106)
+ *             Tan Zheng Hong (CST2609107)
+ *             Lai Wen Hao (CST2609105)
+ *             Makhmudov Mehrojbek Mansur Ugli (CST2609221)
+ *             Soo Ke Zhen (CYS2602045)
+ * Purpose   : Manage library books, member registrations, borrowing, returns,
+ *             and fine payments using arrays of structures in memory.
+ * Note      : File I/O is not required; records exist while the program runs.
+ * ============================================================================
+ */
+
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -5,7 +20,8 @@
 /*
  * Ethics (Transparency & Fairness):
  * Use named constants instead of hidden hardcoded values for storage limits,
- * copy limits, loan period, and daily fine rate. */
+ * copy limits, loan period, daily fine rate, and payment validation thresholds.
+ */
 #define MAX_BOOKS    30
 #define MAX_MEMBERS  20
 #define MAX_BORROW   3
@@ -15,6 +31,8 @@
 #define MAX_DAYS     365
 #define LOAN_DAYS    14
 #define FINE_PER_DAY 0.50
+#define MIN_PAYMENT  0.01
+#define FINE_EPSILON 0.00001
 
 #define ID_LEN       20
 #define TITLE_LEN    60
@@ -646,7 +664,7 @@ void payFine(Member members[], int memberCount) {
     Member *member = &members[memberIdx];
     printf("Outstanding fine: RM %.2f\n", member->fine);
 
-    if (member->fine < 0.005) {
+    if (member->fine <= 0.0) {
         printf("No outstanding fine to pay.\n");
         return;
     }
@@ -656,16 +674,30 @@ void payFine(Member members[], int memberCount) {
         payment = readDouble("Enter payment amount (RM): ");
         if (payment <= 0.0) {
             printf("Invalid amount. Payment must be greater than RM 0.00.\n");
-        } else if (payment > member->fine + 0.0001) {
+        } else if (payment < MIN_PAYMENT) {
+            printf("Invalid amount. Minimum payment is RM %.2f.\n", MIN_PAYMENT);
+        } else if (payment > member->fine + FINE_EPSILON) {
             printf("Invalid amount. Payment cannot exceed RM %.2f.\n", member->fine);
         } else {
-            break;
+            /* Ensure payment has at most 2 decimal places (whole cents) */
+            double cents = payment * 100.0;
+            long long wholeCents = (long long)(cents + 0.5);
+            double diff = cents - (double)wholeCents;
+            if (diff < 0.0) {
+                diff = -diff;
+            }
+
+            if (diff > FINE_EPSILON) {
+                printf("Invalid amount. Please enter up to 2 decimal places.\n");
+            } else {
+                break;
+            }
         }
     }
 
     member->fine -= payment;
     /* Clamp tiny floating-point residue so RM 0.00 never shows as -0.00 or blocks loans */
-    if (member->fine < 0.005) {
+    if (member->fine < FINE_EPSILON) {
         member->fine = 0.0;
     }
 
